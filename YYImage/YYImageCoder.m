@@ -960,10 +960,11 @@ CGImageRef YYCGImageCreateAffineTransformCopy(CGImageRef imageRef, CGAffineTrans
     CFRelease(tmpImage);
     tmpImage = NULL;
     
-    destProvider = CGDataProviderCreateWithData(dest.data, dest.data, destHeight * destBytesPerRow, YYCGDataProviderReleaseDataCallback);
+    // dest.rowBytes may differ from destBytesPerRow due to vImage alignment padding
+    destProvider = CGDataProviderCreateWithData(dest.data, dest.data, dest.height * dest.rowBytes, YYCGDataProviderReleaseDataCallback);
     if (!destProvider) goto fail;
     dest.data = NULL; // hold by provider
-    destImage = CGImageCreate(destWidth, destHeight, 8, 32, destBytesPerRow, YYCGColorSpaceGetDeviceRGB(), destBitmapInfo, destProvider, NULL, false, kCGRenderingIntentDefault);
+    destImage = CGImageCreate(destWidth, destHeight, 8, 32, dest.rowBytes, YYCGColorSpaceGetDeviceRGB(), destBitmapInfo, destProvider, NULL, false, kCGRenderingIntentDefault);
     if (!destImage) goto fail;
     CFRelease(destProvider);
     destProvider = NULL;
